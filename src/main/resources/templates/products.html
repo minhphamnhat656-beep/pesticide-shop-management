@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Đại lý BVTV</title><link rel="stylesheet" href="/app.css"></head><body>
+<header><b>🌾 Sản phẩm</b><form th:action="@{/logout}" method="post"><button>Đăng xuất</button></form></header>
+<section th:if="${msg}" th:text="${msg}"></section>
+<section><h3 th:text="${edit == null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}"></h3>
+<form th:action="@{/san-pham}" method="post">
+<input type="hidden" name="id" th:value="${edit?.id()}">
+<input name="code" placeholder="Mã hàng" th:value="${edit?.productCode()}" required>
+<input name="name" placeholder="Tên hàng" th:value="${edit?.name()}" required>
+<input name="unit" placeholder="Đơn vị lẻ (chai, gói)" th:value="${edit?.baseUnit()}" th:readonly="${edit != null}" required>
+<input name="price" type="number" min="0" placeholder="Giá bán lẻ" th:value="${edit?.sellingPrice()}" required>
+<input name="barcode" placeholder="Mã vạch (nếu có)" th:value="${edit?.barcode()}">
+<label th:if="${edit != null}"><input type="checkbox" name="active" value="true" th:checked="${edit.isActive()}">Đang bán</label>
+<button>Lưu</button> <a th:if="${edit != null}" th:href="@{/san-pham}">Thêm mới</a></form></section>
+<section th:if="${edit != null}"><h3>Đơn vị lớn (thùng, hộp)</h3>
+<form th:each="u : ${units}" th:action="@{/san-pham/don-vi/xoa}" method="post">
+<span th:text="|1 ${u.unitName()} = ${u.factor().stripTrailingZeros().toPlainString()} ${edit.baseUnit()}|"></span>
+<span th:if="${u.sellingPrice() != null}" th:text="|, giá ${#numbers.formatDecimal(u.sellingPrice(),1,'POINT',0,'COMMA')}|"></span>
+<input type="hidden" name="id" th:value="${u.id()}"><input type="hidden" name="productId" th:value="${edit.id()}"><button>Xóa</button></form>
+<form th:action="@{/san-pham/don-vi}" method="post"><input type="hidden" name="productId" th:value="${edit.id()}">
+<input name="unitName" placeholder="Tên đơn vị (thùng)" required><input name="factor" type="number" min="2" placeholder="Số đơn vị lẻ" required>
+<input name="price" type="number" min="0" placeholder="Giá cả thùng"><input name="barcode" placeholder="Mã vạch thùng"><button>Thêm đơn vị</button></form></section>
+<section><form method="get"><input name="q" th:value="${q}" placeholder="Tìm tên, mã, mã vạch"><button>Tìm</button></form>
+<table><tr><th>Mã</th><th>Tên hàng</th><th>Giá lẻ</th><th>Tồn</th><th></th></tr>
+<tr th:each="p : ${products}"><td th:text="${p.productCode()}"></td><td th:text="${p.name() + (p.isActive() ? '' : ' (ngừng bán)')}"></td>
+<td th:text="${#numbers.formatDecimal(p.sellingPrice(),1,'POINT',0,'COMMA')}"></td>
+<td th:text="|${p.stockQuantity().stripTrailingZeros().toPlainString()} ${p.baseUnit()}|"></td><td><a th:href="@{/san-pham(sua=${p.id()})}">Sửa</a></td></tr></table></section></body></html>

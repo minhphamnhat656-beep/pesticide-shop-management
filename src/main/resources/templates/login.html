@@ -1,0 +1,4 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Đại lý BVTV</title><link rel="stylesheet" href="/app.css"></head><body>
+<section style="max-width:360px;margin:80px auto"><h2>🌾 Đăng nhập</h2>
+<p th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu.</p>
+<form th:action="@{/login}" method="post"><input name="username" value="cuahang" required><input name="password" type="password" placeholder="Mật khẩu" required autofocus><button>Vào bán hàng</button></form></section></body></html>
