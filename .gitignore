@@ -1,12 +1,22 @@
 
-# Maven build
+# Maven
 target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Java
 *.class
+*.jar
+*.war
+*.ear
 
 # IDE
-.vscode/
 .idea/
 *.iml
+.vscode/
 
 # Environment and secrets
 .env
