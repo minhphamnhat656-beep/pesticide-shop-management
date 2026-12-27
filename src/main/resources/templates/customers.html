@@ -1,0 +1,21 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Khách hàng - Đức Minh</title><link rel="stylesheet" href="/app.css"></head><body>
+<header><b>Khách hàng</b><a th:href="@{/ban-hang}">← Bán hàng</a></header>
+<section th:if="${msg}" th:text="${msg}"></section>
+<section><h3 th:text="${one == null ? 'Thêm khách hàng' : one.name()}"></h3>
+<form th:action="@{/khach-hang}" method="post"><input type="hidden" name="id" th:value="${one?.id()}">
+<input name="name" placeholder="Tên khách" th:value="${one?.name()}" required><input name="phone" type="tel" placeholder="Số điện thoại" th:value="${one?.phone()}">
+<button>Lưu</button> <a th:if="${one != null}" th:href="@{/khach-hang}">← Danh sách khách</a></form>
+<p th:if="${one != null}">Điểm tích được: <b th:text="${#numbers.formatDecimal(one.points(),1,'POINT',2,'COMMA')}"></b> (tương đương <b th:text="${#numbers.formatDecimal(one.points() * 1000,1,'POINT',0,'COMMA')}"></b> đồng) · Đang nợ: <b th:text="${#numbers.formatDecimal(one.debt(),1,'POINT',0,'COMMA')}"></b></p></section>
+<section th:if="${one != null}"><h3>Lịch sử mua hàng</h3><p th:if="${orders.isEmpty()}">Chưa mua lần nào.</p>
+<table class="trang"><thead><tr><th>Ngày</th><th>Số đơn</th><th>Sản phẩm</th><th>Số lượng</th><th>Thành tiền</th><th>Tổng đơn</th></tr></thead>
+<tbody data-nhom th:each="o : ${orders}" th:with="h=${o[0]}"><tr th:each="l, st : ${o}">
+<td th:if="${st.first}" th:rowspan="${st.size}" th:text="${h.day()}"></td>
+<td th:if="${st.first}" th:rowspan="${st.size}" th:text="${h.number() + (h.status() == 'CANCELLED' ? ' (đã hủy)' : '')}"></td>
+<td th:text="${l.product()}"></td><td th:text="|${l.quantity().stripTrailingZeros().toPlainString()} ${l.unitName()}|"></td>
+<td th:text="${#numbers.formatDecimal(l.subtotal(),1,'POINT',0,'COMMA')}"></td>
+<td th:if="${st.first}" th:rowspan="${st.size}" th:text="${#numbers.formatDecimal(h.totalAmount(),1,'POINT',0,'COMMA')}"></td></tr></tbody></table></section>
+<section th:if="${one == null}"><form th:action="@{/khach-hang}" method="get"><input name="q" th:value="${q}" placeholder="Tìm tên hoặc số điện thoại"><button>Tìm</button> <a th:if="${!q.isEmpty()}" th:href="@{/khach-hang}">← Xem tất cả</a></form>
+<table class="trang"><tr><th>Tên khách</th><th>Số điện thoại</th><th>Điểm</th><th>Đang nợ</th><th></th></tr>
+<tr th:each="c : ${list}"><td th:text="${c.name()}"></td><td th:text="${c.phone()}"></td><td th:text="${#numbers.formatDecimal(c.points(),1,'POINT',2,'COMMA')}"></td>
+<td th:text="${#numbers.formatDecimal(c.debt(),1,'POINT',0,'COMMA')}"></td><td><a th:href="@{/khach-hang(id=${c.id()})}">Xem lịch sử</a></td></tr></table></section>
+<script src="/phan-trang.js"></script></body></html>
