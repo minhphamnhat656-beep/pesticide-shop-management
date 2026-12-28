@@ -1,26 +1,45 @@
-<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Đại lý BVTV</title><link rel="stylesheet" href="/app.css"></head><body>
-<header><b>🌾 Sản phẩm</b><form th:action="@{/logout}" method="post"><button>Đăng xuất</button></form></header>
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Sản phẩm</title><link rel="stylesheet" href="/app.css">
+<style>.anh{width:56px;height:56px;object-fit:cover;border-radius:6px}.xoa{background:#c62828;color:#fff}</style></head><body>
+<header><b>🌾 Sản phẩm</b><a th:href="@{/kiem-ke}">Kiểm kê</a><a th:href="@{/ban-hang}">Bán hàng</a><a th:href="@{/nhap-hang}">Nhập hàng →</a><form th:action="@{/logout}" method="post"><button>Đăng xuất</button></form></header>
 <section th:if="${msg}" th:text="${msg}"></section>
 <section><h3 th:text="${edit == null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}"></h3>
-<form th:action="@{/san-pham}" method="post">
+<img th:if="${edit != null and images.contains(edit.id())}" th:src="@{/san-pham/{id}/anh(id=${edit.id()})}" alt="Ảnh sản phẩm" style="max-width:180px;display:block">
+<form th:action="@{/san-pham}" method="post" enctype="multipart/form-data">
 <input type="hidden" name="id" th:value="${edit?.id()}">
 <input name="code" placeholder="Mã hàng" th:value="${edit?.productCode()}" required>
 <input name="name" placeholder="Tên hàng" th:value="${edit?.name()}" required>
 <input name="unit" placeholder="Đơn vị lẻ (chai, gói)" th:value="${edit?.baseUnit()}" th:readonly="${edit != null}" required>
-<input name="price" type="number" min="0" placeholder="Giá bán lẻ" th:value="${edit?.sellingPrice()}" required>
+<input name="price" type="number" min="0" step="any" placeholder="Giá bán lẻ" th:value="${edit?.sellingPrice()}" required>
 <input name="barcode" placeholder="Mã vạch (nếu có)" th:value="${edit?.barcode()}">
+<label>Ảnh: <input id="anh" type="file" name="image" accept="image/*"></label>
 <label th:if="${edit != null}"><input type="checkbox" name="active" value="true" th:checked="${edit.isActive()}">Đang bán</label>
-<button>Lưu</button> <a th:if="${edit != null}" th:href="@{/san-pham}">Thêm mới</a></form></section>
+<button id="luu">Lưu</button> <a th:if="${edit != null}" th:href="@{/san-pham}">Thêm mới</a></form>
+<form th:if="${edit != null}" th:action="@{/san-pham/xoa}" method="post" onsubmit="return confirm('Xóa hẳn sản phẩm này?')"><input type="hidden" name="id" th:value="${edit.id()}"><button class="xoa">Xóa sản phẩm</button></form></section>
 <section th:if="${edit != null}"><h3>Đơn vị lớn (thùng, hộp)</h3>
 <form th:each="u : ${units}" th:action="@{/san-pham/don-vi/xoa}" method="post">
 <span th:text="|1 ${u.unitName()} = ${u.factor().stripTrailingZeros().toPlainString()} ${edit.baseUnit()}|"></span>
 <span th:if="${u.sellingPrice() != null}" th:text="|, giá ${#numbers.formatDecimal(u.sellingPrice(),1,'POINT',0,'COMMA')}|"></span>
-<input type="hidden" name="id" th:value="${u.id()}"><input type="hidden" name="productId" th:value="${edit.id()}"><button>Xóa</button></form>
+<input type="hidden" name="id" th:value="${u.id()}"><input type="hidden" name="productId" th:value="${edit.id()}"><button>Xóa đơn vị</button></form>
 <form th:action="@{/san-pham/don-vi}" method="post"><input type="hidden" name="productId" th:value="${edit.id()}">
 <input name="unitName" placeholder="Tên đơn vị (thùng)" required><input name="factor" type="number" min="2" placeholder="Số đơn vị lẻ" required>
 <input name="price" type="number" min="0" placeholder="Giá cả thùng"><input name="barcode" placeholder="Mã vạch thùng"><button>Thêm đơn vị</button></form></section>
-<section><form method="get"><input name="q" th:value="${q}" placeholder="Tìm tên, mã, mã vạch"><button>Tìm</button></form>
-<table><tr><th>Mã</th><th>Tên hàng</th><th>Giá lẻ</th><th>Tồn</th><th></th></tr>
-<tr th:each="p : ${products}"><td th:text="${p.productCode()}"></td><td th:text="${p.name() + (p.isActive() ? '' : ' (ngừng bán)')}"></td>
+<section><form method="get" th:action="@{/san-pham}"><input name="q" th:value="${q}" placeholder="Tìm tên, mã, mã vạch"><button>Tìm</button>
+<a th:if="${!q.isEmpty()}" th:href="@{/san-pham}">← Xem tất cả sản phẩm</a></form>
+<p th:if="${products.isEmpty()}">Không có sản phẩm nào.</p>
+<table class="trang"><tr><th>Ảnh</th><th>Mã</th><th>Tên hàng</th><th>Giá lẻ</th><th>Tồn</th><th></th></tr>
+<tr th:each="p : ${products}"><td><img class="anh" th:if="${images.contains(p.id())}" th:src="@{/san-pham/{id}/anh(id=${p.id()})}" alt=""><span th:unless="${images.contains(p.id())}">Chưa có</span></td>
+<td th:text="${p.productCode()}"></td><td th:text="${p.name() + (p.isActive() ? '' : ' (ngừng bán)')}"></td>
 <td th:text="${#numbers.formatDecimal(p.sellingPrice(),1,'POINT',0,'COMMA')}"></td>
-<td th:text="|${p.stockQuantity().stripTrailingZeros().toPlainString()} ${p.baseUnit()}|"></td><td><a th:href="@{/san-pham(sua=${p.id()})}">Sửa</a></td></tr></table></section></body></html>
+<td th:text="|${p.stockQuantity().stripTrailingZeros().toPlainString()} ${p.baseUnit()}|"></td><td><a th:href="@{/san-pham(sua=${p.id()})}">Sửa</a></td></tr></table></section>
+<script>
+// Thu nhỏ ảnh còn tối đa 600px trước khi gửi
+const o=document.getElementById('anh'),luu=document.getElementById('luu');
+o.onchange=async()=>{const f=o.files[0];if(!f)return;luu.disabled=true;
+ try{const b=await createImageBitmap(f),k=Math.min(1,600/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
+  const nho=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)),d=new DataTransfer();
+  d.items.add(new File([nho],'anh.jpg',{type:'image/jpeg'}));o.files=d.files}
+ catch(e){alert('Không đọc được ảnh này, hãy chọn ảnh JPG hoặc PNG.');o.value=''}
+ luu.disabled=false};
+</script><script src="/phan-trang.js"></script></body></html>
