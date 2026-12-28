@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Nhập hàng</title><link rel="stylesheet" href="/app.css"></head><body>
+<header><b>🌾 Nhập hàng</b><a style="color:#fff" th:href="@{/san-pham}">← Sản phẩm</a></header>
+<section th:if="${msg}" th:text="${msg}"></section>
+<section><form th:action="@{/nhap-hang}" method="post">
+<input type="hidden" name="requestId" th:value="${requestId}">
+<input name="supplier" list="ncc" placeholder="Mối hàng (Dũng, Hải...)" required>
+<datalist id="ncc"><option th:each="s : ${suppliers}" th:value="${s}"></option></datalist>
+<input name="invoiceNumber" placeholder="Số hóa đơn">
+<input name="date" type="date" th:value="${today}" required>
+<table><thead><tr><th>Mặt hàng - đơn vị</th><th>Số lượng</th><th>Đơn giá (đồng)</th><th>Thành tiền</th></tr></thead>
+<tbody id="lines"><tr th:each="i : ${#numbers.sequence(1,5)}">
+<td><select name="item"><option value="">-- chọn hàng --</option><option th:each="c : ${choices}" th:value="${c.value()}" th:text="${c.label()}"></option></select></td>
+<td><input name="qty" type="number" min="0.001" step="any"></td>
+<td><input name="cost" type="number" min="0" step="any"></td><td>0</td></tr></tbody></table>
+<p><b>Tổng tiền: <span id="total">0</span></b></p>
+<button type="button" id="more">+ Thêm dòng</button> <button>Lưu phiếu nhập</button></form></section>
+<section><h3>Phiếu nhập đã lưu</h3><table class="trang"><tr><th>Ngày</th><th>Mối</th><th>Số HĐ</th><th>Tổng tiền</th><th></th></tr>
+<tr th:each="r : ${rows}"><td th:text="${#temporals.format(r.invoiceDate(),'dd/MM/yyyy')}"></td><td th:text="${r.supplier()}"></td><td th:text="${r.invoiceNumber()}"></td>
+<td th:text="${#numbers.formatDecimal(r.totalAmount(),1,'POINT',0,'COMMA')}"></td>
+<td><span th:if="${r.status() == 'CANCELLED'}">Đã hủy</span>
+<form th:if="${r.status() == 'COMPLETED'}" th:action="@{/nhap-hang/huy}" method="post"><input type="hidden" name="id" th:value="${r.id()}"><input name="reason" placeholder="Lý do hủy" required><button>Hủy phiếu</button></form></td></tr></table></section>
+<script>
+const lines=document.getElementById('lines');
+lines.addEventListener('input',()=>{let t=0;for(const r of lines.rows){const v=Math.round(r.querySelector('[name=qty]').value*r.querySelector('[name=cost]').value);r.cells[3].textContent=v.toLocaleString('vi-VN');if(r.querySelector('select').value)t+=v}document.getElementById('total').textContent=t.toLocaleString('vi-VN')});
+document.getElementById('more').onclick=()=>{const r=lines.rows[0].cloneNode(true);r.querySelectorAll('input,select').forEach(e=>e.value='');r.cells[3].textContent='0';lines.append(r)};
+</script><script src="/phan-trang.js"></script></body></html>
