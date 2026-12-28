@@ -18,7 +18,7 @@ public class App {
 
     @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(a -> a.requestMatchers("/app.css").permitAll().anyRequest().authenticated())
-                .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/san-pham", true).permitAll())
+                .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/ban-hang?chao", true).permitAll())
                 .build();
     }
 

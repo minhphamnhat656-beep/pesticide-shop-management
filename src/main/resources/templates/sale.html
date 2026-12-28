@@ -1,0 +1,68 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Bán hàng - Đức Minh</title><link rel="stylesheet" href="/app.css">
+<style>
+header input{flex:1;max-width:520px;margin:0}
+#don{display:flex;gap:12px;padding:12px;align-items:flex-start;flex-wrap:wrap}#don section{margin:0}
+#trai{flex:3;min-width:560px;min-height:60vh;background:none;padding:0}#phai{flex:1;min-width:320px}
+.dau{background:#1f6b3a!important;color:#fff;font-weight:700}.dong{display:grid;grid-template-columns:28px 60px 1fr 120px 80px 100px 110px 44px;gap:8px;align-items:center;background:#fff;border-radius:8px;padding:10px;margin-bottom:8px}
+.dong img{width:52px;height:52px;object-fit:cover}.dong input,.dong select{width:100%;box-sizing:border-box;margin:0}.so{text-align:right}
+.hang{display:flex;justify-content:space-between;margin:14px 0}#tong{font-size:28px;font-weight:700;color:#1f6b3a}
+#phai>input{width:100%;box-sizing:border-box;margin:0}#tra{width:100%;font-size:22px;padding:16px;margin:12px 0 0}
+#bao{color:#c62828;font-weight:700}#chao{position:fixed;top:60px;right:16px;background:#fff;border-left:6px solid #1f6b3a;padding:16px 24px;border-radius:8px;box-shadow:0 4px 16px #0003;font-weight:700;z-index:5}
+</style></head><body>
+<header><b>Bán hàng</b><input id="tim" list="ds" placeholder="Tìm hàng hóa hoặc quét mã (F3)" autofocus><datalist id="ds"></datalist>
+<a th:href="@{/don-hang}">Đơn hàng</a><a th:href="@{/khach-hang}">Khách hàng</a><a th:href="@{/cong-no}">Công nợ</a><a th:href="@{/san-pham}">Sản phẩm</a></header>
+<div id="chao" role="status" th:if="${param.chao}">👋 Xin chào chủ đại lí!</div>
+<section th:if="${msg}" th:text="${msg}"></section>
+<form id="don" th:action="@{/ban-hang}" method="post">
+<input type="hidden" name="requestId" th:value="${requestId}">
+<section id="trai"><div class="dong dau"><span>#</span><span>Ảnh</span><span>Tên sản phẩm</span><span>Đơn vị</span><span>Số lượng</span><span class="so">Giá tiền</span><span class="so">Thành tiền</span><span></span></div><div id="dong"></div><p id="trong">Chưa có hàng. Gõ tên hoặc quét mã ở ô tìm kiếm.</p></section>
+<section id="phai"><div class="hang"><span th:text="${#temporals.format(#temporals.createNow(),'dd/MM/yyyy HH:mm')}"></span></div>
+<input id="khach" name="customer" list="kh" placeholder="Tên khách hàng"><datalist id="kh"><option th:each="c : ${customers}" th:value="${c.name()}"></option></datalist>
+<input name="phone" type="tel" placeholder="Số điện thoại (nếu có)">
+<div id="tt"></div>
+<div class="hang"><span>Tổng tiền hàng (<span id="sl">0</span>)</span> <span id="tong">0</span></div>
+<div class="hang">Điểm đơn này <b id="diem">0</b></div>
+<input id="dua" name="paid" type="number" min="0" placeholder="Khách thanh toán (trống = đủ)">
+<div class="hang"><span id="nhan">Tiền thừa</span><b id="du">0</b></div>
+<label><input type="radio" name="method" value="CASH" checked> Tiền mặt</label> <label><input type="radio" name="method" value="BANK_TRANSFER"> Chuyển khoản</label>
+<button id="tra">THANH TOÁN (F9)</button><p id="bao" role="alert"></p></section></form>
+<script th:inline="javascript">
+const SP = /*[[${items}]]*/ [], KH = /*[[${customers}]]*/ [];
+const $=id=>document.getElementById(id), vnd=n=>Number(n).toLocaleString('vi-VN');
+const bo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+const nhan=s=>s.name+' - '+s.unit, tao=(t,p)=>Object.assign(document.createElement(t),p);
+let gio=[];
+SP.forEach(s=>$('ds').append(new Option(nhan(s))));
+const tong=()=>gio.reduce((t,d)=>t+Math.round(d.s.price*d.q),0);
+function tinh(){const t=tong(),v=$('dua').value,no=v!==''&&+v<t,k=$('khach').value.trim(),c=KH.find(x=>x.name.toLowerCase()===k.toLowerCase());
+ $('tong').textContent=vnd(t);$('sl').textContent=gio.reduce((a,d)=>a+d.q,0);
+ $('nhan').textContent=no?'Còn nợ':'Tiền thừa';$('du').textContent=vnd(v===''?0:Math.abs(v-t));
+ $('diem').textContent=k&&!no?vnd(Math.floor(t/1000)/100):0;
+ $('tt').textContent=c?`Điểm hiện có: ${vnd(c.points)} · Đang nợ: ${vnd(c.debt)}`:''}
+function ve(){$('dong').replaceChildren(...gio.map((d,k)=>{
+ const hang=tao('div',{className:'dong'}),x=tao('button',{type:'button',textContent:'✕',title:'Xóa',onclick:()=>{gio.splice(k,1);ve()}});
+ const anh=tao('img',{src:'/san-pham/'+d.s.productId+'/anh',alt:''});anh.onerror=()=>anh.style.visibility='hidden';
+ const ten=tao('b',{textContent:d.s.name});ten.append(tao('input',{type:'hidden',name:'item',value:d.s.value}));
+ const dv=tao('select');SP.filter(s=>s.productId===d.s.productId).forEach(s=>dv.add(new Option(s.unit,s.value,false,s.value===d.s.value)));
+ dv.onchange=()=>{d.s=SP.find(s=>s.value===dv.value);ve()};
+ const q=tao('input',{name:'qty',type:'number',min:1,value:d.q,onchange:()=>{d.q=Math.max(1,Math.floor(+q.value)||1);ve()}});
+ hang.append(tao('span',{textContent:k+1}),anh,ten,dv,q,tao('span',{className:'so',textContent:vnd(d.s.price)}),tao('b',{className:'so',textContent:vnd(Math.round(d.s.price*d.q))}),x);
+ return hang}));$('trong').hidden=gio.length>0;tinh()}
+$('tim').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const raw=$('tim').value.trim();if(!raw)return;
+ let s=SP.find(x=>x.barcode===raw)||SP.find(x=>nhan(x)===raw);
+ if(!s){const m=SP.filter(x=>bo(nhan(x)).includes(bo(raw)));
+  if(m.length&&m.every(x=>x.productId===m[0].productId))s=m[0];
+  else{$('bao').textContent=m.length?'Nhiều mặt hàng trùng, hãy gõ rõ hơn.':'Không tìm thấy.';return}}
+ const d=gio.find(d=>d.s.value===s.value);d?d.q++:gio.push({s,q:1});$('tim').value='';$('bao').textContent='';ve()};
+$('don').onsubmit=e=>{const can={};gio.forEach(d=>can[d.s.productId]=(can[d.s.productId]||0)+d.q*d.s.factor);
+ const thieu=gio.find(d=>can[d.s.productId]>d.s.stock);let loi='';
+ if(!gio.length)loi='Hãy thêm hàng trước.';
+ else if(thieu)loi='Không đủ tồn kho: '+thieu.s.name;
+ else if($('dua').value!==''&&+$('dua').value<tong()&&!$('khach').value.trim())loi='Bán chịu phải có tên khách.';
+ if(loi){e.preventDefault();$('bao').textContent=loi}else $('tra').disabled=true};
+$('don').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+$('dua').oninput=tinh;$('khach').oninput=tinh;
+document.onkeydown=e=>{if(e.key==='F3'||e.key==='F2'){e.preventDefault();$('tim').focus()}if(e.key==='F9'){e.preventDefault();$('don').requestSubmit()}};
+if($('chao')){history.replaceState(null,'','/ban-hang');setTimeout(()=>$('chao').remove(),4000)}
+ve();
+</script></body></html>
