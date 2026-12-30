@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Đơn hàng</title><link rel="stylesheet" href="/app.css">
+<style>td,th{vertical-align:top}tbody[data-nhom]{border-bottom:3px solid #1f6b3a}.so{text-align:right;white-space:nowrap}</style></head><body>
+<header><b>🌾 Đơn hàng</b><a th:href="@{/ban-hang}">← Bán hàng</a></header>
+<section th:if="${msg}" th:text="${msg}"></section>
+<section><form><input type="date" name="ngay" th:value="${day}"><button>Xem ngày</button></form>
+<p>Doanh số: <b th:text="${#numbers.formatDecimal(sum.sales(),1,'POINT',0,'COMMA')}"></b> · Thu tiền mặt: <b th:text="${#numbers.formatDecimal(sum.cash(),1,'POINT',0,'COMMA')}"></b> · Thu chuyển khoản: <b th:text="${#numbers.formatDecimal(sum.bank(),1,'POINT',0,'COMMA')}"></b></p>
+<p th:if="${orders.isEmpty()}">Ngày này chưa có đơn.</p>
+<table class="trang"><thead><tr><th>Số đơn</th><th>Giờ</th><th>Khách</th><th>Hàng</th><th class="so">Số lượng</th><th class="so">Đơn giá</th><th class="so">Thành tiền</th><th class="so">Tổng đơn</th><th></th></tr></thead>
+<tbody data-nhom th:each="o : ${orders}" th:with="h=${o[0]}"><tr th:each="l, st : ${o}">
+<td th:if="${st.first}" th:rowspan="${st.size}" th:text="${h.saleCode()}"></td>
+<td th:if="${st.first}" th:rowspan="${st.size}" th:text="${h.time()}"></td>
+<td th:if="${st.first}" th:rowspan="${st.size}" th:text="${h.customer() ?: 'Khách lẻ'}"></td>
+<td th:text="${l.product()}"></td>
+<td class="so" th:text="|${l.quantity().stripTrailingZeros().toPlainString()} ${l.unitName()}|"></td>
+<td class="so" th:text="${#numbers.formatDecimal(l.unitPrice(),1,'POINT',0,'COMMA')}"></td>
+<td class="so" th:text="${#numbers.formatDecimal(l.subtotal(),1,'POINT',0,'COMMA')}"></td>
+<td class="so" th:if="${st.first}" th:rowspan="${st.size}"><b th:text="${#numbers.formatDecimal(h.totalAmount(),1,'POINT',0,'COMMA')}"></b></td>
+<td th:if="${st.first}" th:rowspan="${st.size}"><span th:if="${h.status() == 'CANCELLED'}" th:text="|Đã hủy: ${h.cancelReason()}|"></span>
+<form th:if="${h.status() == 'COMPLETED'}" th:action="@{/don-hang/huy}" method="post"><input type="hidden" name="id" th:value="${h.id()}"><input name="reason" placeholder="Lý do hủy" required><button>Hủy đơn</button></form></td>
+</tr></tbody></table></section><script src="/phan-trang.js"></script></body></html>

@@ -1,0 +1,7 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Đại lý BVTV</title><link rel="stylesheet" href="/app.css"></head><body>
+<header><b>🌾 Công nợ</b><a style="color:#fff" th:href="@{/ban-hang}">← Bán hàng</a></header>
+<section th:if="${msg}" th:text="${msg}"></section>
+<section><h3>Nhập nợ cũ trong sổ</h3><form th:action="@{/cong-no/no-cu}" method="post"><input name="name" placeholder="Tên khách" required><input name="amount" type="number" min="0" placeholder="Số tiền nợ cũ" required><button>Lưu</button></form></section>
+<section><table class="trang"><tr><th>Khách</th><th>Đang nợ</th><th>Thu nợ</th></tr>
+<tr th:each="d : ${debts}"><td th:text="${d.name()}"></td><td th:text="${#numbers.formatDecimal(d.debt(),1,'POINT',0,'COMMA')}"></td>
+<td><form th:if="${d.debt() > 0}" th:action="@{/cong-no/thu}" method="post"><input type="hidden" name="id" th:value="${d.customerId()}"><input type="hidden" name="requestId" th:value="${requestId}"><input name="amount" type="number" min="1" placeholder="Số tiền thu" required><select name="method"><option value="CASH">Tiền mặt</option><option value="BANK_TRANSFER">Chuyển khoản</option></select><button>Thu</button></form></td></tr></table></section><script src="/phan-trang.js"></script></body></html>
