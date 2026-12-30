@@ -1,0 +1,9 @@
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Kiểm kê</title><link rel="stylesheet" href="/app.css"></head><body>
+<header><b>🌾 Kiểm kê kho</b><a style="color:#fff" th:href="@{/san-pham}">← Sản phẩm</a></header>
+<section th:if="${msg}" th:text="${msg}"></section>
+<section><p>Nhập số đếm được theo <b>đơn vị lẻ</b>. Ô để trống thì giữ nguyên.</p>
+<form th:action="@{/kiem-ke}" method="post" onkeydown="if(event.key==='Enter')event.preventDefault()">
+<table class="trang"><tr><th>Tên hàng</th><th>Máy đang ghi</th><th>Đếm thực tế</th></tr>
+<tr th:each="p : ${products}"><td th:text="${p.name()}"></td><td th:text="|${p.stockQuantity().stripTrailingZeros().toPlainString()} ${p.baseUnit()}|"></td>
+<td><input type="hidden" name="id" th:value="${p.id()}"><input name="count" type="number" min="0" step="any"></td></tr></table>
+<button>Lưu kiểm kê</button></form></section><script src="/phan-trang.js"></script></body></html>
