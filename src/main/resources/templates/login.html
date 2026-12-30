@@ -1,4 +1,16 @@
-<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Đại lý BVTV</title><link rel="stylesheet" href="/app.css"></head><body>
-<section style="max-width:360px;margin:80px auto"><h2>🌾 Đăng nhập</h2>
-<p th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu.</p>
-<form th:action="@{/login}" method="post"><input name="username" value="cuahang" required><input name="password" type="password" placeholder="Mật khẩu" required autofocus><button>Vào bán hàng</button></form></section></body></html>
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><title>Đăng nhập</title><link rel="stylesheet" href="/app.css"></head><body>
+<section class="login"><h2>🌾 Đăng nhập</h2>
+<p class="loi" role="alert" th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu.</p>
+<form th:action="@{/login}" method="post">
+<input name="username" value="cuahang" required>
+<div class="mk"><input id="mk" name="password" type="password" placeholder="Mật khẩu" required autofocus>
+<button type="button" id="mat" aria-label="Hiện mật khẩu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<g id="dong"><path d="M3 10q9 9 18 0M5 13l-2 3M9 15.500l-1 3M15 15.500l1 3M19 13l2 3"/></g>
+<g id="mo" style="display:none"><path d="M2 12q10-13 20 0q-10 13-20 0z"/><circle cx="12" cy="12" r="3"/></g></svg></button></div>
+<button>Đăng nhập</button></form></section>
+<script>
+const $=id=>document.getElementById(id);
+$('mat').onclick=()=>{const hien=$('mk').type==='password';$('mk').type=hien?'text':'password';
+ $('mo').style.display=hien?'':'none';$('dong').style.display=hien?'none':'';
+ $('mat').setAttribute('aria-label',hien?'Ẩn mật khẩu':'Hiện mật khẩu');$('mk').focus()};
+</script></body></html>
